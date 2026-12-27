@@ -1,5 +1,5 @@
 /**
- * Groq AI Service — Real LLM-powered insights using llama3-8b-8192
+ * Groq AI Service — Real LLM-powered insights using Groq Cloud
  * Used for:
  *  - Personalized cognitive health insights
  *  - Smart recommendations
@@ -8,19 +8,26 @@
  */
 const Groq = require("groq-sdk");
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
-const MODEL = "llama-3.1-8b-instant";
+const MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
 // ─── Core chat helper ─────────────────────────────────────────────────────────
 async function chat(systemPrompt, userPrompt, maxTokens = 512) {
   try {
-    const completion = await groq.chat.completions.create({
+    const params = {
       model: MODEL,
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user",   content: userPrompt   },
       ],
-      max_tokens: maxTokens,
+      max_completion_tokens: Math.max(maxTokens, 512),
       temperature: 0.7,
-    });
+    };
+
+    // Keep reasoning concise so gpt-oss models always leave budget for the final answer
+    if (MODEL.startsWith("openai/gpt-oss")) {
+      params.reasoning_effort = "low";
+    }
+
+    const completion = await groq.chat.completions.create(params);
     return completion.choices[0]?.message?.content?.trim() || null;
   } catch (err) {
     console.error("Groq API error:", err.message);
@@ -179,6 +186,7 @@ Question: ${question}`;
 }
 
 module.exports = {
+  MODEL,
   generatePersonalizedInsights,
   generateSmartRecommendations,
   explainAnomaly,

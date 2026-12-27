@@ -13,6 +13,7 @@ const TestResult = require("../models/TestResult");
 const User       = require("../models/User");
 const { protect } = require("../middleware/auth");
 const {
+  MODEL,
   generatePersonalizedInsights,
   generateSmartRecommendations,
   explainAnomaly,
@@ -95,7 +96,7 @@ router.post("/insights", protect, async (req, res) => {
       return res.status(503).json({ error: "AI service temporarily unavailable. Using fallback insights." });
     }
 
-    res.json({ insights, model: "llama-3.1-8b-instant", source: "groq" });
+    res.json({ insights, model: MODEL, source: "groq" });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -116,7 +117,7 @@ router.post("/recommendations", protect, async (req, res) => {
       return res.status(503).json({ error: "AI service temporarily unavailable." });
     }
 
-    res.json({ recommendations, model: "llama-3.1-8b-instant", source: "groq" });
+    res.json({ recommendations, model: MODEL, source: "groq" });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -136,7 +137,7 @@ router.post("/explain-anomaly", protect, async (req, res) => {
       return res.status(503).json({ error: "AI service temporarily unavailable." });
     }
 
-    res.json({ explanation, model: "llama-3.1-8b-instant", source: "groq" });
+    res.json({ explanation, model: MODEL, source: "groq" });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -152,7 +153,7 @@ router.get("/weekly-report", protect, async (req, res) => {
       return res.status(503).json({ error: "AI service temporarily unavailable." });
     }
 
-    res.json({ summary, model: "llama-3.1-8b-instant", source: "groq" });
+    res.json({ summary, model: MODEL, source: "groq" });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -177,7 +178,7 @@ router.post("/ask", protect, async (req, res) => {
       return res.status(503).json({ error: "AI service temporarily unavailable." });
     }
 
-    res.json({ answer, question, model: "llama-3.1-8b-instant", source: "groq" });
+    res.json({ answer, question, model: MODEL, source: "groq" });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
